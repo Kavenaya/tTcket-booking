@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Movie Ticket Booking</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label, select, input, button {
+      display: block;
+      margin: 10px 0;
+      width: 100%;
+    }
+    button {
+      padding: 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #seats-container {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 5px;
+      margin: 20px 0;
+    }
+    .seat {
+      width: 100%;
+      padding-top: 100%;
+      background-color: #ccc;
+      position: relative;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .seat::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border-radius: 4px;
+    }
+    .seat.selected::after {
+      background-color: #28a745;
+    }
+    .seat.booked::after {
+      background-color: #dc3545;
+      cursor: not-allowed;
+    }
+    #final-amount {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Movie Ticket Booking</h1>
+    <label for="movie">Select Movie:</label>
+    <select id="movie">
+      <option value="avengers">Avengers</option>
+      <option value="inception">Inception</option>
+      <option value="interstellar">Interstellar</option>
+    </select>
+    <label for="payment">Choose Payment Method:</label>
+    <select id="payment">
+    <option value="credit">Credit Card</option>
+    <option value="cash">Cash</option>
+    <option value="upi">UPI</option>
+    </select>
+    <h3>Select Your Seats:</h3>
+    <div id="seats-container"></div>
+    <p>Selected Seats: <span id="selected-count">0</span></p>
+    <button id="book-btn">Book Now</button>
+    <p id="final-amount"></p>
+  </div>
+  <script>
+    const seatsContainer = document.getElementById("seats-container");
+    const selectedCount = document.getElementById("selected-count");
+    const bookBtn = document.getElementById("book-btn");
+    const movieSelect = document.getElementById("movie");
+    const paymentSelect = document.getElementById("payment");
+    const finalAmount = document.getElementById("final-amount");
+    const r = 10;
+    const c = 10;
+    let selectedSeats = [];
+    const seatPrice = 150;
+    function createSeats() {
+      for (let i = 0; i < r * c; i++) {
+        const seat = document.createElement("div");
+        seat.classList.add("seat");
+        seat.dataset.index = i;
+        seat.addEventListener("click", () => toggleSeat(seat));
+        seatsContainer.appendChild(seat);
+      }
+    }
+    function toggleSeat(seat) {
+      if (seat.classList.contains("booked")) return;
+      seat.classList.toggle("selected");
+      const index = seat.dataset.index;
+      if (seat.classList.contains("selected")) {
+        selectedSeats.push(index);
+      } else {
+        selectedSeats = selectedSeats.filter(i => i !== index);
+      }
+      selectedCount.textContent = selectedSeats.length;
+    }
+    bookBtn.addEventListener("click", () => {
+      if (selectedSeats.length === 0) {
+        alert("Please select at least one seat.");
+        return;
+      }
+      const selectedMovie = movieSelect.value;
+      let totalPrice = selectedSeats.length * seatPrice;
+      const paymentMethod = paymentSelect.value;
+      let pin = "";
+      let paymentSuccess = false;
+      if (paymentMethod === "upi") {
+        pin = prompt("Enter your UPI PIN:");
+        if (pin === "1234") {
+          alert("UPI payment successful.");
+          paymentSuccess = true;
+        } else {
+          alert("Incorrect UPI PIN. Payment failed.");
+        }
+      } else if (paymentMethod === "credit") {
+        pin = prompt("Enter your Credit Card PIN:");
+        if (pin === "1234") {
+          alert("Credit Card payment successful.");
+          paymentSuccess = true;
+        } else {
+          alert("Incorrect Credit Card PIN. Payment failed.");
+        }
+      } else {
+        paymentSuccess = true;
+      }
+
+      if (paymentSuccess) {
+        selectedSeats.forEach(index => {
+          const seat = document.querySelector(`.seat[data-index='${index}']`);
+          seat.classList.remove("selected");
+          seat.classList.add("booked");
+        });
+        alert(`You have booked ${selectedSeats.length} seats for ${selectedMovie}.`);
+        alert(`Total price: ₹${totalPrice} via ${paymentMethod}.`);
+        finalAmount.textContent = `Final Amount: ₹${totalPrice} (${paymentMethod})`;
+        selectedSeats = [];
+        selectedCount.textContent = 0;
+      }
+    });
+    createSeats();
+  </script>
+</body>
+</html>
